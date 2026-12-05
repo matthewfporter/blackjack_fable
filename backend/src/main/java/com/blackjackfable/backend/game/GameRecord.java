@@ -52,11 +52,15 @@ public class GameRecord {
 	@Column(nullable = false)
 	private Instant playedAt;
 
+	/** 1 or 2 when this hand came from a split (the two hands of one round are consecutive records); else null. */
+	@Column
+	private Integer splitHand;
+
 	protected GameRecord() {
 	}
 
 	public GameRecord(String playerHand, String dealerHand, int playerScore, int dealerScore, Outcome outcome,
-			BigDecimal bet, BigDecimal balanceDelta, BigDecimal balance, Instant playedAt) {
+			BigDecimal bet, BigDecimal balanceDelta, BigDecimal balance, Instant playedAt, Integer splitHand) {
 		this.playerHand = playerHand;
 		this.dealerHand = dealerHand;
 		this.playerScore = playerScore;
@@ -66,6 +70,7 @@ public class GameRecord {
 		this.balanceDelta = balanceDelta;
 		this.balance = balance;
 		this.playedAt = playedAt;
+		this.splitHand = splitHand;
 	}
 
 	public Long getId() {
@@ -106,5 +111,9 @@ public class GameRecord {
 
 	public Instant getPlayedAt() {
 		return playedAt;
+	}
+
+	public Integer getSplitHand() {
+		return splitHand;
 	}
 }

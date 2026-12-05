@@ -19,7 +19,14 @@
     @for (row of rows(); track row.record.id) {
       <li>
         <div class="line">
-          <span class="badge" [attr.data-outcome]="row.record.outcome">{{ row.label }}</span>
+          <span class="badges">
+            <span class="badge" [attr.data-outcome]="row.record.outcome">{{ row.label }}</span>
+            @if (row.record.splitHand !== null) {
+              <span class="badge split" title="This hand came from a split"
+                >Split · hand {{ row.record.splitHand }}</span
+              >
+            }
+          </span>
           <span
             class="delta"
             [class.up]="row.record.balanceDelta > 0"

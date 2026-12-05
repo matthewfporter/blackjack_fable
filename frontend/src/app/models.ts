@@ -13,15 +13,27 @@ export type Outcome = 'WIN' | 'LOSS' | 'PUSH' | 'BLACKJACK';
 
 export type RoundStatus = 'IN_PROGRESS' | 'FINISHED';
 
-/** A hand as the backend exposes it. While IN_PROGRESS the dealer's hole card is withheld. */
-export interface GameView {
-  status: RoundStatus;
-  playerHand: Card[];
-  playerScore: number;
-  dealerHand: Card[];
-  dealerScore: number;
+/** One of the player's hands. `outcome` and `balanceDelta` are null until the round is finished. */
+export interface HandView {
+  cards: Card[];
+  score: number;
   outcome: Outcome | null;
   bet: number;
+  balanceDelta: number | null;
+}
+
+/**
+ * A round as the backend exposes it. `hands` has one entry, or two after a split. While IN_PROGRESS the
+ * dealer's hole card is withheld, `activeHand` is the index of the hand being played, and `balanceDelta`
+ * (the total over all hands) is null. Once FINISHED, `activeHand` is null and `canSplit` is false.
+ */
+export interface GameView {
+  status: RoundStatus;
+  hands: HandView[];
+  activeHand: number | null;
+  canSplit: boolean;
+  dealerHand: Card[];
+  dealerScore: number;
   balanceDelta: number | null;
   balance: number;
 }
@@ -38,4 +50,6 @@ export interface GameRecord {
   balanceDelta: number;
   balance: number;
   playedAt: string;
+  /** 1 or 2 when the hand came from a split; null otherwise. */
+  splitHand: number | null;
 }

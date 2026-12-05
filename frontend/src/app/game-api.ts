@@ -27,6 +27,10 @@ export class GameApi {
     return this.http.post<GameView>(`${GAME_API_URL}/stand`, null);
   }
 
+  split(): Observable<GameView> {
+    return this.http.post<GameView>(`${GAME_API_URL}/split`, null);
+  }
+
   /** Completed hands, newest first. */
   history(): Observable<GameRecord[]> {
     return this.http.get<GameRecord[]>(`${GAME_API_URL}/history`);

@@ -61,6 +61,42 @@ p {
   gap: 0.6rem;
 }
 
+.player-hands {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.player-hands.split {
+  --card-w: clamp(3rem, 8vw, 5.25rem);
+}
+
+.player-hands.split .hand {
+  flex: 1 1 0;
+  min-width: 9rem;
+  padding: 0.75rem;
+  border: 2px solid transparent;
+  border-radius: 16px;
+}
+
+.player-hands.split .hand.active {
+  border-color: var(--gold);
+  background: rgb(0 0 0 / 0.18);
+}
+
+.hand-result {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-weight: 800;
+}
+
+.hand-result[data-outcome='WIN'] {
+  color: var(--gold);
+}
+
 h2 {
   display: flex;
   align-items: center;

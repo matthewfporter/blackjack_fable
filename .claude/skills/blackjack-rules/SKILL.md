@@ -19,16 +19,19 @@ The backend owns every rule. The code is in `backend/src/main/java/com/blackjack
 | Natural | 21 on exactly two cards | `HandScorer.isBlackjack` |
 | Player natural | Hand ends at the deal: `BLACKJACK`, pays 3:2. If the dealer also has a natural: `PUSH` | `GameService.start` |
 | Dealer natural | Hand ends at the deal: `LOSS` | `GameService.start` |
-| Hit | One card. Over 21 ends the hand as `LOSS` without the dealer drawing. Exactly 21 stands automatically | `GameService.hit` |
-| Dealer play | Hits on 16 or less, stands on any 17 or more, including soft 17 | `GameService.playDealer` |
-| Showdown | Dealer bust or higher player total: `WIN`. Equal: `PUSH`. Otherwise `LOSS` | `GameService.playDealer` |
-| Payouts | `WIN` +bet, `BLACKJACK` +1.5 × bet, `PUSH` 0, `LOSS` −bet | `GameService.finish` |
+| Hit | One card to the active hand. Over 21 loses that hand; exactly 21 stands automatically. Either way play moves to the next hand, or to the dealer | `GameService.hit`, `advance` |
+| Split | Offered once per round, on the two starting cards only, when they have equal value (8‑8, A‑A, and any two ten-value cards such as K‑Q). The second hand gets its own bet equal to the original, and each hand is dealt one more card (hand 1 first). No re-splitting. Split Aces play like any other hand | `GameService.split`, `canSplit` |
+| Split play | Hand 1 is played to the end, then hand 2. A split hand dealt 21 stands automatically and is a plain `WIN` at 1:1, never `BLACKJACK` | `GameService.advance`, `showdown` |
+| Dealer play | Hits on 16 or less, stands on any 17 or more, including soft 17. Does not draw when every player hand has bust | `GameService.settle` |
+| Showdown | Per hand: player bust is `LOSS`. Otherwise dealer bust or higher player total: `WIN`. Equal: `PUSH`. Otherwise `LOSS` | `GameService.showdown` |
+| Payouts | Per hand: `WIN` +bet, `BLACKJACK` +1.5 × bet, `PUSH` 0, `LOSS` −bet | `GameService.payout` |
+| Records | One `GameRecord` per player hand. A split round saves two consecutive records, `splitHand` 1 then 2, each with its own delta and running balance | `GameService.finish` |
 | Bet | Default 10.00, minimum 1, at most 6 integer and 2 decimal digits | `GameController`, `StartRequest` |
 | Balance | Starts at 1000.00; it is the `balance` of the latest `GameRecord`. It may go negative; a bet is not checked against it | `GameService.currentBalance` |
-| Hole card | Hidden from every response while the hand is `IN_PROGRESS` | `GameService.inProgressView` |
-| One hand at a time | Starting during a hand, or hitting/standing without one, is a 409 | `GameStateException` |
+| Hole card | Hidden from every response while the round is `IN_PROGRESS` | `GameService.inProgressView` |
+| One round at a time | Starting during a round, hitting/standing/splitting without one, or splitting when it is not allowed, is a 409 | `GameStateException` |
 
-Not implemented: split, double down, insurance, surrender, multi-deck shoes. Adding one is a new feature, not a fix.
+Not implemented: re-splitting, double down, insurance, surrender, multi-deck shoes. Adding one is a new feature, not a fix.
 
 ## Checklist: changing or adding a rule
 
@@ -39,7 +42,7 @@ Not implemented: split, double down, insurance, surrender, multi-deck shoes. Add
 - [ ] Any view returned mid-hand must still come from `inProgressView()` so the hole card stays hidden.
 - [ ] Add or update tests that pin the rule:
   - scoring → `HandScorerTest`
-  - turn flow, dealer play, payouts → `GameServiceTest`, with a rigged deck: `serviceDealing("10", "9", "5", "K", ...)` lists cards in deal order (player, dealer, player, dealer, then draws)
+  - turn flow, dealer play, payouts → `GameServiceTest`, with a rigged deck: `serviceDealing("10", "9", "5", "K", ...)` lists cards in deal order (player, dealer, player, dealer, then draws; after a split the next two cards go to hand 1 and hand 2)
   - cover both sides of the boundary you touched (for the dealer rule: 16 hits, hard 17 stands, soft 17 stands)
 - [ ] Run `./mvnw test` from `backend/` and report the counts.
 - [ ] Update the table in this file so it matches the new behavior.
