@@ -1,0 +1,22 @@
+:root {
+  --bg: #0c1a15;
+  --panel: #15261f;
+  --line: #27402f;
+  --muted: #9db3a8;
+  --gold: #e8c468;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #f2f5f3;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.4;
+}

@@ -1,0 +1,144 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+p {
+  margin: 0;
+}
+
+.balance {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.balance strong {
+  font-size: 1.5rem;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.tally,
+.meta,
+.who {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.tally {
+  margin-top: 0.35rem;
+}
+
+.empty {
+  padding: 1.5rem 1.25rem;
+  color: var(--muted);
+}
+
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+li {
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+li:last-child {
+  border-bottom: 0;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.badge {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: #3a4a43;
+}
+
+.badge[data-outcome='WIN'] {
+  background: #1f7a4d;
+}
+
+.badge[data-outcome='LOSS'] {
+  background: #a3323a;
+}
+
+.badge[data-outcome='BLACKJACK'] {
+  background: var(--gold);
+  color: #2a2208;
+}
+
+.delta {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.delta.up {
+  color: #6fd9a0;
+}
+
+.delta.down {
+  color: #f08a90;
+}
+
+.hands {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.25rem 0.6rem;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+
+.mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.mini span {
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  background: #fdfcf8;
+  color: #1d2327;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mini span.red {
+  color: #c0272d;
+}
+
+.total {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

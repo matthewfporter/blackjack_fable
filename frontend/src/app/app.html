@@ -1,0 +1,98 @@
+<main>
+  <section class="table" aria-label="Blackjack table">
+    <header>
+      <h1>Blackjack</h1>
+      <p class="balance">
+        <span>Balance</span>
+        <strong>{{ balance() | currency }}</strong>
+      </p>
+    </header>
+
+    <div class="hand">
+      <h2>
+        Dealer
+        @if (view(); as v) {
+          <span class="score">{{ v.dealerScore }}</span>
+        }
+      </h2>
+      <div class="cards">
+        @if (view(); as v) {
+          @for (card of v.dealerHand; track $index) {
+            <app-playing-card [card]="card" />
+          }
+          @if (inProgress()) {
+            <app-playing-card [card]="null" />
+          }
+        } @else {
+          <div class="slot"></div>
+          <div class="slot"></div>
+        }
+      </div>
+    </div>
+
+    <p class="status" aria-live="polite">
+      @if (error(); as message) {
+        <span class="error">{{ message }}</span>
+      } @else if (view(); as v) {
+        @if (result(); as text) {
+          <span class="result" [attr.data-outcome]="v.outcome">{{ text }}</span>
+          @if (v.balanceDelta !== null) {
+            <span class="delta"
+              >{{ v.balanceDelta > 0 ? '+' : '' }}{{ v.balanceDelta | currency }}</span
+            >
+          }
+        } @else {
+          <span>Bet {{ v.bet | currency }} — hit or stand?</span>
+        }
+      } @else {
+        <span>Pick a bet and deal a new hand.</span>
+      }
+    </p>
+
+    <div class="hand">
+      <div class="cards">
+        @if (view(); as v) {
+          @for (card of v.playerHand; track $index) {
+            <app-playing-card [card]="card" />
+          }
+        } @else {
+          <div class="slot"></div>
+          <div class="slot"></div>
+        }
+      </div>
+      <h2>
+        You
+        @if (view(); as v) {
+          <span class="score">{{ v.playerScore }}</span>
+        }
+      </h2>
+    </div>
+
+    <footer>
+      <div class="bets" role="group" aria-label="Bet for the next hand">
+        <span>Bet</span>
+        @for (option of betOptions; track option) {
+          <button
+            type="button"
+            class="chip"
+            [class.selected]="bet() === option"
+            [attr.aria-pressed]="bet() === option"
+            [disabled]="inProgress() || busy()"
+            (click)="bet.set(option)"
+          >
+            {{ option }}
+          </button>
+        }
+      </div>
+      <div class="actions">
+        <button type="button" (click)="hit()" [disabled]="!inProgress() || busy()">Hit</button>
+        <button type="button" (click)="stand()" [disabled]="!inProgress() || busy()">Stand</button>
+        <button type="button" class="primary" (click)="newHand()" [disabled]="inProgress() || busy()">
+          New Hand
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <app-history-panel [records]="history()" [balance]="balance()" [loaded]="historyLoaded()" />
+</main>

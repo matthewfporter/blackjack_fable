@@ -1,0 +1,54 @@
+<header>
+  <h2>Score History</h2>
+  <p class="balance">
+    <span>Current balance</span>
+    <strong>{{ balance() | currency }}</strong>
+  </p>
+  <p class="tally">
+    {{ records().length }} {{ records().length === 1 ? 'hand' : 'hands' }} · {{ tally().wins }} won ·
+    {{ tally().losses }} lost · {{ tally().pushes }} pushed
+  </p>
+</header>
+
+@if (!loaded()) {
+  <p class="empty">Loading history…</p>
+} @else if (rows().length === 0) {
+  <p class="empty">No hands played yet. Deal one to get started.</p>
+} @else {
+  <ol>
+    @for (row of rows(); track row.record.id) {
+      <li>
+        <div class="line">
+          <span class="badge" [attr.data-outcome]="row.record.outcome">{{ row.label }}</span>
+          <span
+            class="delta"
+            [class.up]="row.record.balanceDelta > 0"
+            [class.down]="row.record.balanceDelta < 0"
+          >
+            {{ row.record.balanceDelta > 0 ? '+' : '' }}{{ row.record.balanceDelta | currency }}
+          </span>
+        </div>
+        <div class="hands">
+          <span class="who">You</span>
+          <span class="mini">
+            @for (card of row.player; track $index) {
+              <span [class.red]="card.red">{{ card.text }}</span>
+            }
+          </span>
+          <span class="total">{{ row.record.playerScore }}</span>
+          <span class="who">Dealer</span>
+          <span class="mini">
+            @for (card of row.dealer; track $index) {
+              <span [class.red]="card.red">{{ card.text }}</span>
+            }
+          </span>
+          <span class="total">{{ row.record.dealerScore }}</span>
+        </div>
+        <div class="line meta">
+          <span>{{ row.record.playedAt | date: 'MMM d, h:mm a' }}</span>
+          <span>Balance {{ row.record.balance | currency }}</span>
+        </div>
+      </li>
+    }
+  </ol>
+}

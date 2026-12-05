@@ -1,0 +1,13 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: backend
+  datasource:
+    url: jdbc:postgresql://localhost:5432/blackjack_fable
+    username: "blackjack_admin"
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: update

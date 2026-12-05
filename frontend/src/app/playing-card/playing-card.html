@@ -1,0 +1,9 @@
+@if (card()) {
+  <div class="card face" [class.red]="red()" role="img" [attr.aria-label]="label()">
+    <span class="corner">{{ rank() }}<br />{{ suit() }}</span>
+    <span class="pip">{{ suit() }}</span>
+    <span class="corner flipped">{{ rank() }}<br />{{ suit() }}</span>
+  </div>
+} @else {
+  <div class="card back" role="img" [attr.aria-label]="label()"></div>
+}
