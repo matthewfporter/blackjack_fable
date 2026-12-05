@@ -34,39 +34,71 @@
       @if (error(); as message) {
         <span class="error">{{ message }}</span>
       } @else if (view(); as v) {
-        @if (result(); as text) {
-          <span class="result" [attr.data-outcome]="v.outcome">{{ text }}</span>
+        @if (v.status === 'FINISHED') {
+          @if (isSplit()) {
+            <span class="result">Split settled</span>
+          } @else {
+            <span class="result" [attr.data-outcome]="v.hands[0].outcome">{{ results()[0] }}</span>
+          }
           @if (v.balanceDelta !== null) {
             <span class="delta"
               >{{ v.balanceDelta > 0 ? '+' : '' }}{{ v.balanceDelta | currency }}</span
             >
           }
+        } @else if (isSplit()) {
+          <span
+            >Hand {{ (v.activeHand ?? 0) + 1 }} of {{ v.hands.length }} · bet
+            {{ v.hands[0].bet | currency }} each — hit or stand?</span
+          >
         } @else {
-          <span>Bet {{ v.bet | currency }} — hit or stand?</span>
+          <span
+            >Bet {{ v.hands[0].bet | currency }} — hit{{ canSplit() ? ', stand or split' : ' or stand' }}?</span
+          >
         }
       } @else {
         <span>Pick a bet and deal a new hand.</span>
       }
     </p>
 
-    <div class="hand">
-      <div class="cards">
-        @if (view(); as v) {
-          @for (card of v.playerHand; track $index) {
-            <app-playing-card [card]="card" />
-          }
-        } @else {
-          <div class="slot"></div>
-          <div class="slot"></div>
+    @if (view(); as v) {
+      <div class="player-hands" [class.split]="isSplit()">
+        @for (hand of v.hands; track $index) {
+          <div
+            class="hand"
+            [class.active]="isSplit() && v.activeHand === $index"
+            [attr.aria-current]="isSplit() && v.activeHand === $index ? 'true' : null"
+          >
+            <div class="cards">
+              @for (card of hand.cards; track $index) {
+                <app-playing-card [card]="card" />
+              }
+            </div>
+            <h2>
+              {{ isSplit() ? 'Hand ' + ($index + 1) : 'You' }}
+              <span class="score">{{ hand.score }}</span>
+            </h2>
+            @if (isSplit() && results()[$index]; as text) {
+              <p class="hand-result" [attr.data-outcome]="hand.outcome">
+                {{ text }}
+                @if (hand.balanceDelta !== null) {
+                  <span class="delta"
+                    >{{ hand.balanceDelta > 0 ? '+' : '' }}{{ hand.balanceDelta | currency }}</span
+                  >
+                }
+              </p>
+            }
+          </div>
         }
       </div>
-      <h2>
-        You
-        @if (view(); as v) {
-          <span class="score">{{ v.playerScore }}</span>
-        }
-      </h2>
-    </div>
+    } @else {
+      <div class="hand">
+        <div class="cards">
+          <div class="slot"></div>
+          <div class="slot"></div>
+        </div>
+        <h2>You</h2>
+      </div>
+    }
 
     <footer>
       <div class="bets" role="group" aria-label="Bet for the next hand">
@@ -87,6 +119,7 @@
       <div class="actions">
         <button type="button" (click)="hit()" [disabled]="!inProgress() || busy()">Hit</button>
         <button type="button" (click)="stand()" [disabled]="!inProgress() || busy()">Stand</button>
+        <button type="button" (click)="split()" [disabled]="!canSplit() || busy()">Split</button>
         <button type="button" class="primary" (click)="newHand()" [disabled]="inProgress() || busy()">
           New Hand
         </button>

@@ -34,8 +34,9 @@ Hibernate owns the schema (`spring.jpa.hibernate.ddl-auto: update`); there are n
 | `outcome` | `varchar(16)` | CHECK: `WIN`, `LOSS`, `PUSH`, `BLACKJACK` |
 | `bet`, `balance_delta`, `balance` | `numeric(12,2)` | `balance` is the running balance after the hand |
 | `played_at` | `timestamptz` | |
+| `split_hand` | `integer`, nullable | 1 or 2 for a hand from a split (the two rows are consecutive and share `dealer_hand` and `played_at`); null otherwise |
 
-All columns are `NOT NULL`. The game's current balance is the `balance` of the row with the highest `id`; with no rows it is 1000.00.
+Every column except `split_hand` is `NOT NULL`. The game's current balance is the `balance` of the row with the highest `id`; with no rows it is 1000.00.
 
 ## Checklist: read-only inspection (no permission needed)
 

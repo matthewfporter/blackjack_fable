@@ -49,6 +49,12 @@ public class GameController {
 		return game.stand();
 	}
 
+	/** Splits the two starting cards into two hands; 409 unless they have equal value and nothing was drawn. */
+	@PostMapping("/split")
+	public GameView split() {
+		return game.split();
+	}
+
 	/** Completed hands, newest first. */
 	@GetMapping("/history")
 	public List<GameRecord> history() {

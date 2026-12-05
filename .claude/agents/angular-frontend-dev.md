@@ -25,7 +25,7 @@ Two project skills are preloaded; follow them rather than working from memory.
 
 ## Project rules
 
-- The backend owns all game logic. The frontend renders what the server returns and sends the player's action; it never shuffles, deals, scores a hand, decides an outcome, or computes a balance. Show `playerScore`, `dealerScore`, `outcome`, and `balance` exactly as received. If a feature seems to need a rule on the client, stop and report that it needs a backend change instead.
+- The backend owns all game logic. The frontend renders what the server returns and sends the player's action; it never shuffles, deals, scores a hand, decides an outcome, or computes a balance. Show each hand's `score` and `outcome`, `dealerScore`, `canSplit`, and `balance` exactly as received. If a feature seems to need a rule on the client, stop and report that it needs a backend change instead.
 - The one deliberate exception is `STARTING_BALANCE` in `app.ts`, shown before any hand exists. It mirrors the backend's starting balance; do not add more duplicated constants like it.
 - Endpoints, all under `/api/game`: `GET /` (hand in progress, or 204 with no body), `POST /start` with `{ "bet": number }`, `POST /hit`, `POST /stand`, `GET /history` (newest first). Illegal moves return 409 with a `detail` message; a bad bet returns 400.
 - While a hand is `IN_PROGRESS` the server sends only the dealer's face-up card. Draw the hole card face down; never try to guess or reconstruct it.

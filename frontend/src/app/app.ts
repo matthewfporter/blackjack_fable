@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 
 import { GameApi } from './game-api';
 import { HistoryPanel } from './history-panel/history-panel';
-import { GameRecord, GameView } from './models';
+import { GameRecord, GameView, HandView } from './models';
 import { PlayingCard } from './playing-card/playing-card';
 
 /** Shown before any hand has been played; matches the backend's starting balance. */
@@ -35,21 +35,14 @@ export class App implements OnInit {
     () => this.view()?.balance ?? this.history()[0]?.balance ?? STARTING_BALANCE,
   );
 
-  protected readonly result = computed(() => {
+  protected readonly canSplit = computed(() => this.view()?.canSplit === true);
+
+  protected readonly isSplit = computed(() => (this.view()?.hands.length ?? 0) > 1);
+
+  /** Result text for each player hand, in order; null while the round is still open. */
+  protected readonly results = computed(() => {
     const view = this.view();
-    if (!view?.outcome) {
-      return null;
-    }
-    switch (view.outcome) {
-      case 'BLACKJACK':
-        return 'Blackjack!';
-      case 'WIN':
-        return view.dealerScore > 21 ? 'Dealer busts — you win' : 'You win';
-      case 'PUSH':
-        return 'Push';
-      case 'LOSS':
-        return view.playerScore > 21 ? 'Bust — dealer wins' : 'Dealer wins';
-    }
+    return view?.hands.map((hand) => describeResult(hand, view.dealerScore)) ?? [];
   });
 
   ngOnInit(): void {
@@ -67,6 +60,10 @@ export class App implements OnInit {
 
   protected stand(): void {
     this.play(this.api.stand());
+  }
+
+  protected split(): void {
+    this.play(this.api.split());
   }
 
   private play(request: Observable<GameView>): void {
@@ -117,6 +114,21 @@ export class App implements OnInit {
       },
       error: (response: HttpErrorResponse) => this.error.set(describe(response)),
     });
+  }
+}
+
+function describeResult(hand: HandView, dealerScore: number): string | null {
+  switch (hand.outcome) {
+    case null:
+      return null;
+    case 'BLACKJACK':
+      return 'Blackjack!';
+    case 'WIN':
+      return dealerScore > 21 ? 'Dealer busts — you win' : 'You win';
+    case 'PUSH':
+      return 'Push';
+    case 'LOSS':
+      return hand.score > 21 ? 'Bust — dealer wins' : 'Dealer wins';
   }
 }
 
